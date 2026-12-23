@@ -9,6 +9,7 @@ import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import ProApplicationsReview from '@/components/features/ProApplicationsReview';
 import ReportsReview from '@/components/features/ReportsReview';
+import ReferralRewards from '@/components/features/ReferralRewards';
 import CoverageTable from '@/components/features/CoverageTable';
 
 interface PendingVerification {
@@ -98,6 +99,7 @@ export default function AdminPage() {
     <div style={{ maxWidth: '760px', margin: '0 auto', padding: '100px 24px 80px' }}>
       <ProApplicationsReview pt={locale === 'pt'} />
       <ReportsReview pt={locale === 'pt'} />
+      <ReferralRewards pt={locale === 'pt'} />
       <CoverageTable pt={locale === 'pt'} />
 
       <h1 style={{
