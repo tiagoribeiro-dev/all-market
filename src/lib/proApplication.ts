@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { DISTRICT_KEYS } from '@/lib/districts';
 import { getCategoryByKey, isValidSubcategory } from '@/lib/categories';
-import { isValidNif, phone, text } from '@/lib/validation';
+import { isValidNif, objectId, phone, text } from '@/lib/validation';
 import { LEGAL } from '@/lib/legal';
 
 // Activities that need a public licence in Portugal: the application asks for its
@@ -37,6 +37,8 @@ export const proApplicationSchema = z
         description: text(1500, 40),
         website: z.union([z.literal(''), z.url({ protocol: /^https?$/, error: 'Invalid website URL' }).max(200)]).optional(),
         licenseNumber: text(40, 0).optional(),
+        // Who invited them. A broken invite link must never block the application.
+        ref: objectId.optional().catch(undefined),
         declaration: z.literal(true, { error: 'You must confirm the declaration' }),
     })
     .superRefine((d, ctx) => {

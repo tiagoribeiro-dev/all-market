@@ -18,6 +18,7 @@ export async function GET() {
         await dbConnect();
         const applications = await ProApplication.find({ status: 'pending' })
             .populate('userId', 'name email createdAt')
+            .populate('referredBy', 'name email role')
             .sort({ submittedAt: 1 })
             .lean();
 

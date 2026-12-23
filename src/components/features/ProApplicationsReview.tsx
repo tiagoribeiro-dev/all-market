@@ -24,6 +24,7 @@ interface Application {
   description: string;
   website?: string;
   licenseNumber?: string;
+  referredBy?: { name: string; email: string; role: string };
   submittedAt: string;
 }
 
@@ -138,6 +139,11 @@ export default function ProApplicationsReview({ pt }: { pt: boolean }) {
                           <ExternalLink size={12} style={{ display: 'inline' }} /> {pt ? 'registo oficial' : 'official register'}
                         </a>
                       </>
+                    )}
+                  {a.referredBy &&
+                    row(
+                      pt ? 'Convidado por' : 'Invited by',
+                      `${a.referredBy.name} (${a.referredBy.email}) · ${a.referredBy.role === 'client' ? (pt ? 'cliente' : 'client') : a.referredBy.role}`
                     )}
                   {row(pt ? 'Experiência' : 'Experience', `${a.experienceYears} ${pt ? 'anos' : 'years'}`)}
                   {row(

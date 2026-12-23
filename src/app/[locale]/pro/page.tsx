@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useLocale } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
 import { AlertCircle, Briefcase, CheckCircle, Clock } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
@@ -21,8 +22,11 @@ export default function BecomeProPage() {
   const user = session?.user as { id?: string; role?: string } | undefined;
   const isLoggedIn = !!user?.id;
   const isAlreadyPro = user?.role === 'pro';
+  // Invite link (/pro?ref=<user id>): carried in the URL up to the application form.
+  const ref = useSearchParams().get('ref');
+  const refQuery = ref ? `?ref=${encodeURIComponent(ref)}` : '';
   // Login/register redirect with window.location, so the path needs its locale prefix.
-  const returnTo = encodeURIComponent(`/${locale}/pro`);
+  const returnTo = encodeURIComponent(`/${locale}/pro${refQuery}`);
 
   const [application, setApplication] = useState<{ status: string; adminMessage?: string; submittedAt?: string } | null | undefined>(undefined);
   useEffect(() => {
@@ -78,7 +82,7 @@ export default function BecomeProPage() {
 
         {isLoggedIn ? (
           // ── Logged-in client: start the application, or see where it stands ──
-          <ApplicationStatus application={application} pt={pt} />
+          <ApplicationStatus application={application} pt={pt} refQuery={refQuery} />
         ) : (
           // ── Not logged in: create an account (or sign in) first, then come back ──
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -105,9 +109,11 @@ export default function BecomeProPage() {
 function ApplicationStatus({
   application,
   pt,
+  refQuery,
 }: {
   application: { status: string; adminMessage?: string; submittedAt?: string } | null | undefined;
   pt: boolean;
+  refQuery: string;
 }) {
   if (application === undefined) return null;
 
@@ -118,7 +124,7 @@ function ApplicationStatus({
     </div>
   );
   const button = (label: string) => (
-    <Link href="/pro/apply" style={{ textDecoration: 'none' }}>
+    <Link href={`/pro/apply${refQuery}`} style={{ textDecoration: 'none' }}>
       <Button fullWidth>{label}</Button>
     </Link>
   );
