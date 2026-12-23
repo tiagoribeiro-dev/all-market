@@ -17,6 +17,7 @@ import dbConnect from '@/lib/db';
 import User from '@/lib/models/User';
 import RequestModel from '@/lib/models/Request';
 import Proposal from '@/lib/models/Proposal';
+import ProApplication from '@/lib/models/ProApplication';
 
 // GET: Public profile
 export async function GET(
@@ -136,6 +137,11 @@ export async function DELETE(
         if (!user) {
             return NextResponse.json({ error: 'User not found' }, { status: 404 });
         }
+
+        // The Pro application holds full name, NIF, birth date and phone: erased with the
+        // account (as the Privacy Policy says), along with who this person invited.
+        await ProApplication.deleteOne({ userId: id });
+        await ProApplication.updateMany({ referredBy: id }, { $unset: { referredBy: 1 } });
 
         // Don't leave this person's activity live under "Deleted User" — close out
         // anything that's still open on their behalf. Reuses existing enum values

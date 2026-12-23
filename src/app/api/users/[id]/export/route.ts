@@ -7,6 +7,7 @@ import User from '@/lib/models/User';
 import RequestModel from '@/lib/models/Request';
 import Proposal from '@/lib/models/Proposal';
 import Message from '@/lib/models/Message';
+import ProApplication from '@/lib/models/ProApplication';
 
 // GET: Self-service data export (GDPR Art. 20 — right to data portability).
 // Self-only, same auth pattern as DELETE in the parent route.
@@ -32,11 +33,13 @@ export async function GET(
 
         await dbConnect();
 
-        const [user, requests, proposals, messages] = await Promise.all([
+        const [user, requests, proposals, messages, proApplication] = await Promise.all([
             User.findById(id).select('-password').lean(),
             RequestModel.find({ userId: id }).lean(),
             Proposal.find({ proId: id }).lean(),
             Message.find({ $or: [{ senderId: id }, { receiverId: id }] }).lean(),
+            // Not the inviter's id or the reviewing admin's: those are other people's data.
+            ProApplication.findOne({ userId: id }).select('-referredBy -reviewedBy -history.by').lean(),
         ]);
 
         if (!user) {
@@ -49,6 +52,7 @@ export async function GET(
             requestsPosted: requests,
             proposalsSubmitted: proposals,
             messages,
+            proApplication,
         }, {
             headers: {
                 'Content-Disposition': `attachment; filename="needer-data-export-${id}.json"`,
