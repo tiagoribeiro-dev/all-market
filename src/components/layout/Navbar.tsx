@@ -37,7 +37,8 @@ export default function Navbar() {
 
   const switchLocale = () => {
     const next = locale === 'pt' ? 'en' : 'pt';
-    router.replace(pathname, { locale: next });
+    // Keep the query: filters and ?ref/?callbackUrl must survive a language change.
+    router.replace(pathname + window.location.search, { locale: next });
   };
 
   const handleSearch = (e: React.FormEvent) => {

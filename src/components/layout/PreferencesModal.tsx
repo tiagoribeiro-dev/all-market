@@ -37,7 +37,7 @@ export default function PreferencesModal({ onClose }: Props) {
   }, [onClose]);
 
   const switchLocale = (code: string) => {
-    router.replace(pathname, { locale: code });
+    router.replace(pathname + window.location.search, { locale: code });
     onClose();
   };
 
