@@ -8,7 +8,6 @@ import {
   Zap, MapPin, Euro, Clock, Send, TrendingUp, Target,
   FileEdit, CheckCircle, AlertCircle, ExternalLink, Copy,
 } from 'lucide-react';
-import InviteProCard from '@/components/features/InviteProCard';
 import Card from '@/components/ui/Card';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
@@ -280,8 +279,6 @@ export default function ProDashboard() {
           </Card>
         </div>
       )}
-
-      <InviteProCard style={{ marginBottom: '28px' }} />
 
       {/* Opportunities Feed */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>

@@ -139,9 +139,8 @@ export async function DELETE(
         }
 
         // The Pro application holds full name, NIF, birth date and phone: erased with the
-        // account (as the Privacy Policy says), along with who this person invited.
+        // account (as the Privacy Policy says).
         await ProApplication.deleteOne({ userId: id });
-        await ProApplication.updateMany({ referredBy: id }, { $unset: { referredBy: 1 } });
 
         // Don't leave this person's activity live under "Deleted User" — close out
         // anything that's still open on their behalf. Reuses existing enum values

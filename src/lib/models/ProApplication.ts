@@ -27,11 +27,6 @@ const ProApplicationSchema = new Schema(
         description: { type: String, required: true, trim: true },
         website: { type: String, default: '' },
         licenseNumber: { type: String, default: '', trim: true },
-        // Who invited this person (/pro?ref=<user id>). Set on the first submission only.
-        referredBy: { type: Schema.Types.ObjectId, ref: 'User' },
-        // The inviter's reward, once the owner delivered it (src/lib/referralRewards.ts).
-        referralReward: { type: String, enum: ['voucher', 'month'] },
-        referralRewardedAt: { type: Date },
         submittedAt: { type: Date, required: true },
         adminMessage: { type: String, default: '' },
         reviewedAt: { type: Date },

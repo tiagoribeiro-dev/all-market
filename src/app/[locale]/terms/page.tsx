@@ -3,12 +3,10 @@
 import { useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { LEGAL } from '@/lib/legal';
-import { MAX_FREE_MONTHS, MAX_VOUCHERS, VOUCHER_EUR } from '@/lib/referral';
 
-const LAST_UPDATED = '2026-12-23';
+const LAST_UPDATED = '2026-10-28';
 
 interface Section {
-  id?: string;
   heading: string;
   body: string[];
   links?: { href: string; label: string }[];
@@ -79,29 +77,20 @@ const CONTENT: Record<'en' | 'pt', { title: string; intro: string; sections: Sec
         ],
       },
       {
-        id: 'convites',
-        heading: '9. Invite programme',
-        body: [
-          `Anyone with an account can invite professionals with a personal link. The reward is due when the person invited applies through that link for the first time, is approved as a Pro and sends a first proposal.`,
-          `A client who invites gets a €${VOUCHER_EUR} voucher; there are ${MAX_VOUCHERS} vouchers in total, given in the order the people invited are approved. A Pro who invites gets 1 free month of Needer+ per invite, up to ${MAX_FREE_MONTHS} months, usable only when and if Needer+ opens. Rewards cannot be exchanged for money.`,
-          `We send vouchers to your account's email within 30 days. The reward depends on your account type when it is delivered, and both accounts must still be active. Inviting yourself, creating false accounts or sending unsolicited mass messages gives no right to a reward. We may end the programme at any time, but rewards already due are kept.`,
-        ],
-      },
-      {
-        heading: '10. Liability',
+        heading: '9. Liability',
         body: [
           `We work to keep the platform available and secure, but we do not guarantee the quality, safety, legality or outcome of services or products exchanged between users, and we are not responsible for disputes between a client and a professional. Use good judgement before hiring anyone or making a payment.`,
           `Nothing in these terms excludes liability for wilful misconduct or gross negligence, or limits the rights that consumer protection law gives you.`,
         ],
       },
       {
-        heading: '11. Suspension and deleting your account',
+        heading: '10. Suspension and deleting your account',
         body: [
           `We may suspend or close accounts that break these terms, always telling you why. You can delete your account at any time in Settings, or by writing to ${email}.`,
         ],
       },
       {
-        heading: '12. Complaints and dispute resolution',
+        heading: '11. Complaints and dispute resolution',
         body: [
           `You can submit a complaint through the Electronic Complaints Book (Livro de Reclamações Eletrónico) or by writing to ${email}.`,
           `In the event of a consumer dispute, you may turn to an Alternative Dispute Resolution (ADR) entity. In Portugal, CNIACC (Centro Nacional de Informação e Arbitragem de Conflitos de Consumo) handles disputes nationwide. More information is available on the Consumer Portal.`,
@@ -113,13 +102,13 @@ const CONTENT: Record<'en' | 'pt', { title: string; intro: string; sections: Sec
         ],
       },
       {
-        heading: '13. Governing law',
+        heading: '12. Governing law',
         body: [
           `These terms are governed by Portuguese law, without prejudice to the mandatory consumer protection rules of the EU country where you live.`,
         ],
       },
       {
-        heading: '14. Changes to these terms',
+        heading: '13. Changes to these terms',
         body: [
           `These terms were last updated on ${LAST_UPDATED}. We will give reasonable advance notice of important changes, on the site or by email. Continuing to use Needer after a change takes effect means you accept the updated terms.`,
         ],
@@ -188,29 +177,20 @@ const CONTENT: Record<'en' | 'pt', { title: string; intro: string; sections: Sec
         ],
       },
       {
-        id: 'convites',
-        heading: '9. Programa de convites',
-        body: [
-          `Quem tem conta pode convidar profissionais com um link pessoal. Há direito à recompensa quando a pessoa convidada se candidata pela primeira vez através desse link, é aprovada como Pro e envia a primeira proposta.`,
-          `Um cliente que convida recebe um vale de ${VOUCHER_EUR} €; há ${MAX_VOUCHERS} vales no total, entregues pela ordem em que os convidados são aprovados. Um Pro que convida recebe 1 mês grátis de Needer+ por convite, até ${MAX_FREE_MONTHS} meses, que só pode usar quando e se o Needer+ abrir. As recompensas não podem ser trocadas por dinheiro.`,
-          `Enviamos os vales para o email da tua conta no prazo de 30 dias. A recompensa depende do teu tipo de conta quando é entregue, e as duas contas têm de continuar ativas. Convidares-te a ti próprio, criar contas falsas ou enviar mensagens em massa não solicitadas não dá direito a recompensa. Podemos terminar o programa a qualquer momento, mas mantemos as recompensas a que já houver direito.`,
-        ],
-      },
-      {
-        heading: '10. Responsabilidade',
+        heading: '9. Responsabilidade',
         body: [
           `Trabalhamos para manter a plataforma disponível e segura, mas não garantimos a qualidade, segurança, legalidade ou resultado dos serviços ou produtos trocados entre utilizadores, e não somos responsáveis por litígios entre um cliente e um profissional. Usa bom senso antes de contratar alguém ou fazer um pagamento.`,
           `Nada nestes termos exclui a responsabilidade por dolo ou culpa grave, nem limita os direitos que a lei de defesa do consumidor te dá.`,
         ],
       },
       {
-        heading: '11. Suspensão e eliminação da conta',
+        heading: '10. Suspensão e eliminação da conta',
         body: [
           `Podemos suspender ou encerrar contas que violem estes termos, dizendo-te sempre porquê. Podes eliminar a tua conta a qualquer momento nas Definições, ou escrevendo para ${email}.`,
         ],
       },
       {
-        heading: '12. Reclamações e resolução de litígios',
+        heading: '11. Reclamações e resolução de litígios',
         body: [
           `Podes apresentar uma reclamação no Livro de Reclamações Eletrónico ou escrevendo para ${email}.`,
           `Em caso de litígio de consumo, podes recorrer a uma entidade de Resolução Alternativa de Litígios (RAL). Em Portugal, o CNIACC (Centro Nacional de Informação e Arbitragem de Conflitos de Consumo) trata litígios de âmbito nacional. Mais informações no Portal do Consumidor.`,
@@ -222,13 +202,13 @@ const CONTENT: Record<'en' | 'pt', { title: string; intro: string; sections: Sec
         ],
       },
       {
-        heading: '13. Lei aplicável',
+        heading: '12. Lei aplicável',
         body: [
           `Estes termos regem-se pela lei portuguesa, sem prejuízo das normas imperativas de defesa do consumidor do país da UE onde vives.`,
         ],
       },
       {
-        heading: '14. Alterações a estes termos',
+        heading: '13. Alterações a estes termos',
         body: [
           `Estes termos foram atualizados pela última vez em ${LAST_UPDATED}. Avisamos com antecedência razoável, no site ou por email, as alterações importantes. Continuar a usar o Needer depois de uma alteração entrar em vigor significa que aceitas os termos atualizados.`,
         ],
@@ -262,7 +242,7 @@ export default function TermsPage() {
       </p>
 
       {content.sections.map((section) => (
-        <div key={section.heading} id={section.id} style={{ marginBottom: '28px', scrollMarginTop: '90px' }}>
+        <div key={section.heading} style={{ marginBottom: '28px' }}>
           <h2 style={{ fontSize: '17px', fontWeight: 700, marginBottom: '10px' }}>
             {section.heading}
           </h2>

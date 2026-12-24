@@ -38,8 +38,8 @@ export async function GET(
             RequestModel.find({ userId: id }).lean(),
             Proposal.find({ proId: id }).lean(),
             Message.find({ $or: [{ senderId: id }, { receiverId: id }] }).lean(),
-            // Not the inviter's id or the reviewing admin's: those are other people's data.
-            ProApplication.findOne({ userId: id }).select('-referredBy -reviewedBy -history.by').lean(),
+            // Not the reviewing admin's id: that is someone else's data.
+            ProApplication.findOne({ userId: id }).select('-reviewedBy -history.by').lean(),
         ]);
 
         if (!user) {

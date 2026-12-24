@@ -49,14 +49,8 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'You already have an application under review' }, { status: 409 });
         }
 
-        // Invites count only from a real, active account that isn't the applicant's own.
-        const referrer =
-            data.ref && data.ref.toLowerCase() !== userId
-                ? await User.exists({ _id: data.ref, isDeleted: { $ne: true }, suspendedAt: null })
-                : null;
-
         const now = new Date();
-        // `declaration` and `ref` aren't in the schema, so Mongoose drops them.
+        // `declaration` isn't in the schema, so Mongoose drops it.
         const fields = data;
         await ProApplication.findOneAndUpdate(
             { userId },
@@ -72,8 +66,6 @@ export async function POST(request: Request) {
                     submittedAt: now,
                     adminMessage: '',
                 },
-                // First submission only: a later link can't claim someone who already applied.
-                ...(referrer && { $setOnInsert: { referredBy: referrer._id } }),
                 $push: { history: { status: 'pending', at: now, by: userId } },
             },
             { upsert: true }

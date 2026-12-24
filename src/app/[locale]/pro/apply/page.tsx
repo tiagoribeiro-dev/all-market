@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useLocale } from 'next-intl';
-import { useSearchParams } from 'next/navigation';
 import { Link, useRouter } from '@/i18n/navigation';
 import { AlertCircle, FileText } from 'lucide-react';
 import Button from '@/components/ui/Button';
@@ -50,7 +49,6 @@ export default function ProApplyPage() {
   const locale = useLocale();
   const pt = locale === 'pt';
   const router = useRouter();
-  const ref = useSearchParams().get('ref'); // who invited them, see /pro
 
   const [form, setForm] = useState(EMPTY);
   const [declared, setDeclared] = useState(false);
@@ -64,7 +62,7 @@ export default function ProApplyPage() {
   useEffect(() => {
     if (status === 'loading') return;
     if (!session) {
-      router.push(`/auth/login?callbackUrl=${encodeURIComponent(`/${locale}/pro/apply${ref ? `?ref=${encodeURIComponent(ref)}` : ''}`)}`);
+      router.push(`/auth/login?callbackUrl=${encodeURIComponent(`/${locale}/pro/apply`)}`);
       return;
     }
     if (role !== 'client') {
@@ -100,7 +98,7 @@ export default function ProApplyPage() {
         setReady(true);
       })
       .catch(() => setReady(true));
-  }, [session, status, role, router, locale, ref]);
+  }, [session, status, role, router, locale]);
 
   const set = (key: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -120,7 +118,7 @@ export default function ProApplyPage() {
       const res = await fetch('/api/pro-application', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, experienceYears: Number(form.experienceYears || 0), declaration: true, ref: ref ?? undefined }),
+        body: JSON.stringify({ ...form, experienceYears: Number(form.experienceYears || 0), declaration: true }),
       });
       if (res.ok) {
         router.push('/pro');
