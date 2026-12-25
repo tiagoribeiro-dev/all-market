@@ -1,12 +1,13 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { launchCategories } from '@/lib/launch';
 import { LEGAL } from '@/lib/legal';
 
 export default function Footer() {
   const t = useTranslations('footer');
-  const tc = useTranslations('categories');
+  const locale = useLocale();
 
   return (
     <footer
@@ -34,12 +35,9 @@ export default function Footer() {
             {t('colCategories')}
           </h4>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <Link href="/requests?category=home-repairs" style={{ fontSize: '14px', color: 'var(--text-secondary)', textDecoration: 'none' }}>{tc('home-repairs')}</Link>
-            <Link href="/requests?category=tech-digital" style={{ fontSize: '14px', color: 'var(--text-secondary)', textDecoration: 'none' }}>{tc('tech-digital')}</Link>
-            <Link href="/requests?category=tutoring" style={{ fontSize: '14px', color: 'var(--text-secondary)', textDecoration: 'none' }}>{tc('tutoring')}</Link>
-            <Link href="/requests?category=events" style={{ fontSize: '14px', color: 'var(--text-secondary)', textDecoration: 'none' }}>{tc('events')}</Link>
-            <Link href="/requests?category=wellness" style={{ fontSize: '14px', color: 'var(--text-secondary)', textDecoration: 'none' }}>{tc('wellness')}</Link>
-            <Link href="/requests?category=cleaning" style={{ fontSize: '14px', color: 'var(--text-secondary)', textDecoration: 'none' }}>{tc('cleaning')}</Link>
+            {launchCategories.map((c) => (
+              <Link key={c.key} href={`/requests?category=${c.key}`} style={{ fontSize: '14px', color: 'var(--text-secondary)', textDecoration: 'none' }}>{locale === 'pt' ? c.labelPT : c.labelEN}</Link>
+            ))}
           </div>
         </div>
 

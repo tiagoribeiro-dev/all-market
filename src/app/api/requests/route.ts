@@ -12,6 +12,12 @@ import { notifyMatchingPros } from '@/lib/notifications';
 import { euros, parseBody, text, uploadedImageUrl } from '@/lib/validation';
 import { HOUR, rateLimit, tooManyRequests } from '@/lib/rateLimit';
 
+// `?sort=` on the feed. Default: featured requests first, then newest.
+const SORTS: Record<string, Record<string, 1 | -1>> = {
+    price_asc: { budget: 1, createdAt: -1 },
+    price_desc: { budget: -1, createdAt: -1 },
+};
+
 // GET: List/filter requests (with geospatial queries)
 export async function GET(request: Request) {
     try {
@@ -50,8 +56,27 @@ export async function GET(request: Request) {
             query.category = String(category);
         }
 
+        const subcategory = searchParams.get('subcategory');
+        if (subcategory) {
+            query.subcategory = subcategory;
+        }
+
         if (district) {
             query.district = String(district);
+        }
+
+        if (searchParams.get('urgent') === '1') {
+            query.urgency = 'Urgent';
+        }
+
+        // Budget range in euros; anything that isn't a number is ignored.
+        const min = parseFloat(searchParams.get('min') || '');
+        const max = parseFloat(searchParams.get('max') || '');
+        if (Number.isFinite(min) || Number.isFinite(max)) {
+            query.budget = {
+                ...(Number.isFinite(min) && { $gte: min }),
+                ...(Number.isFinite(max) && { $lte: max }),
+            };
         }
 
         // Free-text search across the fields a browsing pro would actually scan.
@@ -92,9 +117,8 @@ export async function GET(request: Request) {
         // premium tier is actually purchasable — see api/requests/route.ts git
         // history for the previous implementation.
 
-        // Featured requests first, then by date
         const requests = await RequestModel.find(query)
-            .sort({ isFeatured: -1, createdAt: -1 })
+            .sort(SORTS[searchParams.get('sort') || ''] ?? { isFeatured: -1, createdAt: -1 })
             .skip(skip)
             .limit(limit)
             .populate('userId', 'name avatar')

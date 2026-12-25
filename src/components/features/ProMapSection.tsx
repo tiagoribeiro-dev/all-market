@@ -152,7 +152,7 @@ export default function ProMapSection() {
           transition: filter var(--transition-fast);
         }
         .pm-inset { fill: transparent; stroke: var(--border-hover); stroke-width: 1.5; }
-        .pm-district:hover path, .pm-district:focus-visible path { filter: brightness(0.82); }
+        .pm-district:hover path, .pm-district:focus-visible path { filter: brightness(0.9) saturate(1.6); }
         .pm-district:focus-visible path { stroke: var(--text-primary); }
         .pm-tip {
           position: absolute; transform: translate(-50%, calc(-100% - 6px)); pointer-events: none; z-index: 2;
