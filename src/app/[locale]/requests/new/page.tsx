@@ -13,13 +13,14 @@ import { categories, isValidSubcategory } from '@/lib/categories';
 import { isLaunchDistrict, launchCategories } from '@/lib/launch';
 import WaitlistNotice from '@/components/features/WaitlistNotice';
 import { districts, getDistrict } from '@/lib/districts';
+import { uploadPhoto } from '@/lib/uploadPhoto';
 
-// Preserves in-progress form data across the login redirect (see handleSubmit) —
+// Preserves in-progress form data across the login redirect (see goToLogin) —
 // sessionStorage so it never survives past the tab/session.
 const DRAFT_KEY = 'needer_request_draft';
 
 export default function NewRequestPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const t = useTranslations('request');
   const tc = useTranslations('common');
   const locale = useLocale();
@@ -64,9 +65,9 @@ export default function NewRequestPage() {
       const raw = sessionStorage.getItem(DRAFT_KEY);
       if (raw) {
         sessionStorage.removeItem(DRAFT_KEY);
-        const draft = JSON.parse(raw);
+        const { step: savedStep, ...draft } = JSON.parse(raw);
         setForm((f) => ({ ...f, ...draft }));
-        setStep(4);
+        setStep(savedStep);
       }
     } catch {
       // corrupt or inaccessible storage — ignore, user just re-fills the form
@@ -82,40 +83,32 @@ export default function NewRequestPage() {
     const toUpload = Array.from(files).slice(0, slotsLeft);
 
     setImageUploading(true);
-    try {
-      for (const file of toUpload) {
-        const body = new FormData();
-        body.append('file', file);
-        const res = await fetch('/api/upload', { method: 'POST', body });
-        if (res.ok) {
-          const data = await res.json();
-          setForm((f) => ({ ...f, images: [...f.images, data.url] }));
-        } else {
-          const data = await res.json().catch(() => ({}));
-          setImageError(data.error || (locale === 'pt' ? 'Falha ao enviar imagem.' : 'Failed to upload image.'));
-        }
-      }
-    } catch {
-      setImageError(locale === 'pt' ? 'Falha ao enviar imagem.' : 'Failed to upload image.');
-    } finally {
-      setImageUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
+    for (const file of toUpload) {
+      const uploaded = await uploadPhoto(file, locale);
+      if ('error' in uploaded) setImageError(uploaded.error);
+      else setForm((f) => ({ ...f, images: [...f.images, uploaded.url] }));
     }
+    setImageUploading(false);
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   const removeImage = (url: string) => {
     setForm((f) => ({ ...f, images: f.images.filter((i) => i !== url) }));
   };
 
+  const goToLogin = () => {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...form, step }));
+    } catch {
+      // storage unavailable (private browsing, quota) — proceed anyway, just without the draft
+    }
+    const returnTo = window.location.pathname + window.location.search;
+    window.location.href = `/${locale}/auth/login?callbackUrl=${encodeURIComponent(returnTo)}`;
+  };
+
   const handleSubmit = async () => {
     if (!session) {
-      try {
-        sessionStorage.setItem(DRAFT_KEY, JSON.stringify(form));
-      } catch {
-        // storage unavailable (private browsing, quota) — proceed anyway, just without the draft
-      }
-      const returnTo = window.location.pathname + window.location.search;
-      window.location.href = `/${locale}/auth/login?callbackUrl=${encodeURIComponent(returnTo)}`;
+      goToLogin();
       return;
     }
 
@@ -400,11 +393,31 @@ export default function NewRequestPage() {
                   </div>
                 ))}
 
-                {form.images.length < MAX_IMAGES && (
+                {status === 'unauthenticated' ? (
+                  <button
+                    type="button"
+                    onClick={goToLogin}
+                    style={{
+                      width: '100%', padding: '14px',
+                      borderRadius: 'var(--radius-md)',
+                      border: '1px dashed var(--border)',
+                      background: 'var(--bg-card)',
+                      display: 'flex', alignItems: 'center', gap: '10px',
+                      cursor: 'pointer', textAlign: 'left',
+                      fontSize: '13px', color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <ImagePlus size={18} style={{ flexShrink: 0 }} />
+                    {locale === 'pt'
+                      ? 'Inicia sessão para juntar fotos. Guardamos o que já escreveste.'
+                      : 'Log in to add photos. We keep what you have written.'}
+                  </button>
+                ) : form.images.length < MAX_IMAGES && (
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={imageUploading}
+                    aria-label={locale === 'pt' ? 'Juntar fotos' : 'Add photos'}
                     style={{
                       width: '76px', height: '76px',
                       borderRadius: 'var(--radius-md)',

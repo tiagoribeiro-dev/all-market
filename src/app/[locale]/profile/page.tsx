@@ -10,6 +10,7 @@ import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Badge from '@/components/ui/Badge';
 import BecomeProCard from '@/components/features/BecomeProCard';
+import { uploadPhoto } from '@/lib/uploadPhoto';
 
 export default function ProfilePage() {
   const { data: session, status } = useSession();
@@ -100,13 +101,9 @@ export default function ProfilePage() {
     setAvatarUploading(true);
     setAvatarError('');
     try {
-      const uploadForm = new FormData();
-      uploadForm.append('file', file);
-      const uploadRes = await fetch('/api/upload', { method: 'POST', body: uploadForm });
-      const uploadData = await uploadRes.json().catch(() => ({}));
-
-      if (!uploadRes.ok) {
-        setAvatarError(uploadData.error || (locale === 'pt' ? 'Não foi possível carregar a imagem.' : 'Could not upload the image.'));
+      const uploaded = await uploadPhoto(file, locale);
+      if ('error' in uploaded) {
+        setAvatarError(uploaded.error);
         return;
       }
 
@@ -115,10 +112,10 @@ export default function ProfilePage() {
       const saveRes = await fetch(`/api/users/${userId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ avatar: uploadData.url }),
+        body: JSON.stringify({ avatar: uploaded.url }),
       });
       if (saveRes.ok) {
-        setForm((f) => ({ ...f, avatar: uploadData.url }));
+        setForm((f) => ({ ...f, avatar: uploaded.url }));
       } else {
         setAvatarError(locale === 'pt' ? 'Não foi possível guardar a foto.' : 'Could not save the photo.');
       }
