@@ -559,17 +559,25 @@ export default function RequestDetailPage() {
         {request.images && request.images.length > 0 && (
           <div style={{ display: 'flex', gap: '8px', marginBottom: '16px', overflowX: 'auto' }}>
             {request.images.map((url, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <a
                 key={url}
-                src={url}
-                alt={`${request.title} ${i + 1}`}
-                style={{
-                  width: '140px', height: '140px', objectFit: 'cover',
-                  borderRadius: 'var(--radius-md)', flexShrink: 0,
-                  border: '1px solid var(--border)',
-                }}
-              />
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={locale === 'pt' ? 'Ver em tamanho grande' : 'View full size'}
+                style={{ flexShrink: 0 }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={url}
+                  alt={`${request.title} ${i + 1}`}
+                  style={{
+                    width: '140px', height: '140px', objectFit: 'cover', display: 'block',
+                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid var(--border)',
+                  }}
+                />
+              </a>
             ))}
           </div>
         )}
