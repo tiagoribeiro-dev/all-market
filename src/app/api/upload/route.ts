@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import { UTApi } from 'uploadthing/server';
 import { HOUR, rateLimit, tooManyRequests } from '@/lib/rateLimit';
+import Upload from '@/lib/models/Upload';
 
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
 
@@ -20,7 +21,8 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        if (!(await rateLimit(`upload:${(session.user as { id: string }).id}`, 30, HOUR))) {
+        const userId = (session.user as { id: string }).id;
+        if (!(await rateLimit(`upload:${userId}`, 30, HOUR))) {
             return NextResponse.json(tooManyRequests, { status: 429 });
         }
 
@@ -41,9 +43,12 @@ export async function POST(request: Request) {
 
         const response = await utapi.uploadFiles(file);
         if (response.error || !response.data) {
-            console.error('Uploadthing error:', response.error);
+            // Never the whole object: its cause carries the request, signed URL included.
+            console.error('Uploadthing error:', response.error?.code, response.error?.message);
             return NextResponse.json({ error: 'Failed to upload file' }, { status: 500 });
         }
+
+        await Upload.create({ userId, key: response.data.key });
 
         return NextResponse.json({ url: response.data.ufsUrl }, { status: 201 });
     } catch (error) {

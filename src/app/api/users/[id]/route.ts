@@ -12,12 +12,14 @@ const updateUserSchema = z.object({
 import { getServerSession } from 'next-auth';
 import bcrypt from 'bcryptjs';
 import { randomUUID } from 'crypto';
+import { UTApi } from 'uploadthing/server';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import dbConnect from '@/lib/db';
 import User from '@/lib/models/User';
 import RequestModel from '@/lib/models/Request';
 import Proposal from '@/lib/models/Proposal';
 import ProApplication from '@/lib/models/ProApplication';
+import Upload from '@/lib/models/Upload';
 
 // GET: Public profile
 export async function GET(
@@ -154,6 +156,22 @@ export async function DELETE(
             { proId: id, status: 'pending' },
             { status: 'rejected' }
         );
+
+        // Photos: off every request (closed ones included), then the files themselves.
+        // shortcut: if Uploadthing fails, the Upload records stay and the error is only
+        // logged; retry from the daily cron if that ever happens.
+        await RequestModel.updateMany({ userId: id }, { images: [] });
+        const uploads = await Upload.find({ userId: id }).select('key').lean();
+        if (uploads.length > 0) {
+            try {
+                const { success } = await new UTApi().deleteFiles(uploads.map((u) => u.key));
+                if (!success) throw new Error('Uploadthing refused the deletion');
+                await Upload.deleteMany({ userId: id });
+            } catch (error) {
+                // Message only: the full error object carries our Uploadthing API key.
+                console.error(`Photos of deleted account ${id} are still stored:`, (error as Error).message);
+            }
+        }
 
         return NextResponse.json({ message: 'Account deleted' });
     } catch (error) {
